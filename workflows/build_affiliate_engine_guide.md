@@ -4,15 +4,11 @@
 
 Produce the buyer-facing `affiliate-engine-guide.pdf` and the `affiliate-engine.zip` it tells buyers to upload, then publish both to Affiliate Market Connect's secure downloads. The guide covers the buyer path at the top of `/home/tevis/wp-test/wp-content/themes/affiliate-engine/CLAUDE.md`, and only that path:
 
-download → upload → install → activate → Settings › Permalinks (Post name) → Settings › Affiliate Engine Settings (the Resend API key, the sending domain, the sender details, the mailing address, the affiliate URL) → save (the theme adds the domain and sets up the emails) → add the DNS records → **Check** → edit and publish a landing page → Settings › Reading → edit and publish the legal pages → Settings › Privacy.
-
-The Permalinks step (guide Step 4) was added on 2026-09-28 so buyers' pages get readable addresses before anything is published. Theme 2.0.0 put Resend in place of GetResponse: the guide's Steps 5–7 (the Resend account and key, the settings, the DNS records) and its "Your email sequences" page are new.
-
-It does not cover VPS or Docker deployment. DNS is covered only as far as adding Resend's records. The stale `dfy-wordpress-website.zip` (theme v1.1.0) is a separate deliverable.
+download → wp-admin → Settings › Permalinks (Post name) → upload → install → activate → Settings › Affiliate Engine Settings (Resend API key, sending domain, sender details, mailing address, affiliate link) → save (the theme adds the domain and sets up the emails in Resend) → add the DNS records → **Check** → edit and publish a landing page → Settings › Reading → edit and publish the legal pages → Settings › Privacy.
 
 ## When to rebuild
 
-**Theme 2.0.1 is published (2026-11-20; 2.0.0 on 2026-11-13)**: `amc-secure-assets/` holds the same zip and guide as `deliverables/`. Rebuild into `deliverables/` on the triggers below. A zip for testing on wp-guide still goes to `.tmp/wp-guide/affiliate-engine.zip` (`build_theme_zip.py --out`), and a guide with missing shots is built with `--draft --out .tmp/affiliate-engine-guide/affiliate-engine-guide-draft.pdf`.
+**Affiliate Engine 2.0.7 is published (2026-12-06; Affiliate Theme 2.0.0 on 2026-11-13)**: `amc-secure-assets/` holds the same zip and guide as `deliverables/`. Rebuild into `deliverables/` on the triggers below. A zip for testing on wp-guide still goes to `.tmp/wp-guide/affiliate-engine.zip` (`build_theme_zip.py --out`), and a guide with missing shots is built with `--draft --out .tmp/affiliate-engine-guide/affiliate-engine-guide-draft.pdf`.
 
 - The theme's `Version` in `style.css` changes.
 - Any settings-screen label, help text, status or error string that the guide quotes changes (`inc/affiliate-engine-funnel.php`, `inc/affiliate-engine-resend.php`, `inc/affiliate-engine-legal.php`, `assets/js/admin-settings.js`, `blocks/optin-form/`).
