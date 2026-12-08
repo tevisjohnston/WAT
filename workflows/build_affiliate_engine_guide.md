@@ -8,7 +8,7 @@ download → wp-admin → Settings › Permalinks (Post name) → upload → ins
 
 ## When to rebuild
 
-**Affiliate Engine 2.0.7 is published (2026-12-06; Affiliate Theme 2.0.0 on 2026-11-13)**: `amc-secure-assets/` holds the same zip and guide as `deliverables/`. Rebuild into `deliverables/` on the triggers below. A zip for testing on affiliate-engine-guide still goes to `.tmp/affiliate-engine-guide/affiliate-engine.zip` (`build_theme_zip.py --out`), and a guide with missing shots is built with `--draft --out .tmp/affiliate-engine-guide/affiliate-engine-guide-draft.pdf`.
+**Affiliate Engine 2.0.7 is published (zip 2026-12-06, guide republished 2026-12-08; Affiliate Theme 2.0.0 on 2026-11-13)**: `amc-secure-assets/` holds the same zip and guide as `deliverables/`. Rebuild into `deliverables/` on the triggers below. A zip for testing on affiliate-engine-guide still goes to `.tmp/affiliate-engine-guide/affiliate-engine.zip` (`build_theme_zip.py --out`), and a guide with missing shots is built with `--draft --out .tmp/affiliate-engine-guide/affiliate-engine-guide-draft.pdf`.
 
 - The theme's `Version` in `style.css` changes.
 - Any settings-screen label, help text, status or error string that the guide quotes changes (`inc/affiliate-engine-funnel.php`, `inc/affiliate-engine-resend.php`, `inc/affiliate-engine-legal.php`, `assets/js/admin-settings.js`, `blocks/optin-form/`).
@@ -159,9 +159,9 @@ install -m 0644 -o root -g root deliverables/affiliate-engine-guide.pdf delivera
 docker exec affiliatemarketconnectcom-wordpress-1 test -r /var/www/html/wp-content/uploads/amc-secure-assets/affiliate-engine-guide.pdf && echo readable
 ```
 
-Members download them through `/wp-json/amc/v1/download?file=affiliate-engine-guide.pdf` and `?file=affiliate-engine.zip`. The download buttons on the Domain + Web Hosting step are added by hand in the affiliate-market-connect theme. This workflow doesn't touch that theme. Those files are tracked in the affiliatemarketconnect.com repo, so commit there only when asked.
+Members download them through `/wp-json/amc/v1/download?file=affiliate-engine-guide.pdf` and `?file=affiliate-engine.zip`. The download buttons on the Affiliate Engine step (`/members/affiliate-engine`, moved there from Domain + Web Hosting by 2026-12-08) are added by hand in the affiliate-market-connect theme. This workflow doesn't touch that theme. Those files are tracked in the affiliatemarketconnect.com repo, so commit there only when asked.
 
-The guide was named `SETUP-GUIDE.pdf` until 2026-11-08. 1.4.1's copy of it is gone from `amc-secure-assets/` (checked 2026-11-20), and the Domain + Web Hosting buttons link `?file=affiliate-engine-guide.pdf`.
+The guide was named `SETUP-GUIDE.pdf` until 2026-11-08. 1.4.1's copy of it is gone from `amc-secure-assets/` (checked 2026-11-20), and the Affiliate Engine step's buttons link `?file=affiliate-engine-guide.pdf`.
 
 ## Known quirks
 
