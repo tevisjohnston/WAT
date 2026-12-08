@@ -60,13 +60,15 @@ Lead-guide also writes `/home/tevis/wp-test/wp-content/themes/affiliate-engine/a
 
 There is no configured test runner, linter, Makefile, or CI workflow. Follow the selected workflow's full verification checklist, not just a successful build exit.
 
+For the setup guide, the project skill `.claude/skills/rebuild-affiliate-engine-guide/` wraps the pipeline: `scripts/preflight.sh` checks the screenshot site before capture, and `scripts/verify.sh` runs the zip, label-grep, PDF and OCR checks and renders pages for review. Run capture, mark and build as separate steps and check each exit status; a pipe can hide a failed capture.
+
 ```bash
 unzip -l deliverables/affiliate-engine.zip
 zipinfo deliverables/affiliate-engine.zip
 stat -c %s deliverables/affiliate-engine.zip
 ```
 
-- ZIP: `affiliate-engine/style.css` one level down; exclude both `CLAUDE.md` and `AGENTS.md` (the builder's `EXCLUDE` is newer than the workflow's CLAUDE-only wording). Compare against the committed theme tree minus these exclusions; lint every extracted PHP file with `php -l`. Folders are 0755; ordinary files are 0644, with tracked executable modes preserved.
+- ZIP: `affiliate-engine/style.css` one level down; exclude both `CLAUDE.md` and `AGENTS.md` (`EXCLUDE` in `build_theme_zip.py`). Compare against the committed theme tree minus these exclusions; lint every extracted PHP file with `php -l`. Folders are 0755; ordinary files are 0644, with tracked executable modes preserved.
 - ZIP must stay below 2,097,152 bytes. The ZIP builder does not enforce this; a passing lead-guide PDF size check does not guarantee the combined ZIP fits.
 - PDFs: use `pdfinfo` for Letter size, `pdffonts` for embedded fonts, and render/review every page with `pdftoppm` at the workflow's specified resolution. Inspect page breaks, clipped badges, overflow, and font fallback.
 - Setup guide: run the workflow's exact UI-label grep and inspect every screenshot for exposed keys, account names, real domains/addresses, and obscured controls.
@@ -86,5 +88,7 @@ stat -c %s deliverables/affiliate-engine.zip
 - Capture mints a user-1 session and briefly switches the live theme to `twentytwentyfive`. If it reports “site not restored,” restore `affiliate-engine` in the target container and compare the page list. After wp-test capture, check `git -C /home/tevis/wp-test status`: Permalinks can rewrite `.htaccess`.
 - WordPress's editor never reaches network-idle because of heartbeat polling; wait on `wp.data` state. Site Editor saves can shadow theme template files with database overrides.
 - Never commit unredacted API-key screenshots. Use `tools/redact_image.py` as described in the workflow and visually inspect the result; only redacted key-list copies are build inputs. The ignore pattern does not protect every possible filename.
+- The screenshot site keeps its Resend key in Affiliate Engine Settings, not `wp-config.php` (otherwise the settings shot shows "Set in wp-config.php."), and needs a non-empty affiliate link (an empty one makes Resend refuse every automation). Its hostname needs an explicit A record once Resend's DNS records sit under it. Never print the key; the settings shot's mask is reduced to dots by the capture tool.
+- Published files in `/home/tevis/affiliatemarketconnect.com/wp-content/uploads/amc-secure-assets/` are tracked in that repo; commit a republish there separately.
 - A host Python upgrade can break `.venv`; recreate it using the setup command after removing the obsolete environment.
 - Poppler's “Bad bounding box in Type 3 glyph” warnings are expected for Chrome-embedded variable fonts; inspect actual rendering rather than treating those warnings alone as failure.
