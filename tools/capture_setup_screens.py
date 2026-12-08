@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Capture the WordPress admin screen-shots for affiliate-engine-guide.pdf from the wp-guide test site.
+"""Capture the WordPress admin screen-shots for affiliate-engine-guide.pdf from the affiliate-engine-guide test site.
 
-wp-guide is a buyer-style install with the theme uploaded from a zip; --site wp-test
+affiliate-engine-guide is a buyer-style install with the theme uploaded from a zip; --site wp-test
 drives the dev site instead.
 
 Logs in as user 1 with auth cookies minted by WP-CLI inside the container, so no
@@ -11,12 +11,13 @@ DNS record names, the From line, the Reply-to, mailing and admin addresses, the
 affiliate URL, page statuses) is replaced in the DOM before the shot and never
 saved.
 
-The Activate shot switches the site to twentytwentyfive and back. The theme's
+The Permalinks, Add Theme, Upload and Activate shots (01-04) run with the site
+switched to twentytwentyfive, as a buyer sees them before activating, and back. The theme's
 seeder is guarded by the affiliate-engine_pages_created flag, which this tool
 checks first, so switching back creates no pages.
 
 Usage:
-    .venv/bin/python tools/capture_setup_screens.py [--site wp-guide|wp-test] [--only 05-settings ...]
+    .venv/bin/python tools/capture_setup_screens.py [--site affiliate-engine-guide|wp-test] [--only 05-settings ...]
 """
 
 import argparse
@@ -29,10 +30,10 @@ from playwright.sync_api import Page, sync_playwright
 
 # Container and host per site; main() sets CONTAINER, HOST and BASE from --site.
 SITES = {
-    "wp-guide": ("wp-guide-wordpress-1", "wp-guide.affiliatemarketconnect.com"),
+    "affiliate-engine-guide": ("affiliate-engine-guide-wordpress-1", "affiliate-engine-guide.affiliatemarketconnect.com"),
     "wp-test": ("wp-test-wordpress-1", "wp-test.affiliatemarketconnect.com"),
 }
-CONTAINER, HOST = SITES["wp-guide"]
+CONTAINER, HOST = SITES["affiliate-engine-guide"]
 BASE = f"https://{HOST}"
 WAT = Path(__file__).resolve().parent.parent
 OUT = WAT / ".tmp" / "affiliate-engine-guide" / "screens"
@@ -176,8 +177,8 @@ echo json_encode( array(
     ]
     pairs = [p for p in pairs if len(p[0]) > 2]
     pairs.sort(key=lambda p: -len(p[0]))
-    # Resend names records relative to the zone (resend._domainkey.wp-guide,
-    # links.wp-guide); a buyer's apex domain gives the bare names. Both go
+    # Resend names records relative to the zone (resend._domainkey.affiliate-engine-guide,
+    # links.affiliate-engine-guide); a buyer's apex domain gives the bare names. Both go
     # first: the Site Title may be the label itself. The sending domain may
     # differ from the site's host (wp-track on wp-test), so it is cut too.
     first = [[HOST, SAMPLE_DOMAIN], ["." + label, ""]]
@@ -251,31 +252,6 @@ def shoot(page: Page, name: str, clip: dict | None = None) -> None:
 # Shots
 # ---------------------------------------------------------------------------
 
-def shot_add_new(page: Page, ids: dict) -> None:
-    open_admin(page, "/wp-admin/themes.php")
-    mark(page, "a.page-title-action", "1")
-    shoot(page, "01-add-new-theme", {"x": 0, "y": 32, "width": 575, "height": 300})
-
-
-def shot_upload(page: Page, ids: dict) -> None:
-    open_admin(page, "/wp-admin/theme-install.php")
-    page.click(".upload-view-toggle")
-    page.locator(".upload-theme").wait_for(state="visible")
-    mark(page, ".upload-view-toggle", "1")
-    mark(page, "#themezip", "2")
-    mark(page, "#install-theme-submit", "3")
-    shoot(page, "02-upload-theme", region(page, [".wrap h1", ".upload-theme .wp-upload-form"], pad=40, left=0, right=1366, top=32))
-
-
-def shot_activate(page: Page, ids: dict) -> None:
-    open_admin(page, "/wp-admin/themes.php")
-    card = ".theme[data-slug='affiliate-engine']"
-    page.hover(card)
-    page.wait_for_timeout(300)
-    mark(page, f"{card} a.activate", "3")
-    shoot(page, "03-activate-theme", region(page, [card, ".theme.active"], pad=24))
-
-
 def shot_permalinks(page: Page, ids: dict) -> None:
     open_admin(page, "/wp-admin/options-permalink.php")
     page.check("#permalink-input-post-name")
@@ -293,7 +269,32 @@ def shot_permalinks(page: Page, ids: dict) -> None:
     )
     mark(page, "#permalink-input-post-name >> xpath=..", "1", pad=4)
     mark(page, "#submit", "2")
-    shoot(page, "04-permalinks", region(page, [".wrap h1", "#submit"], pad=28, left=0, right=1366, top=32))
+    shoot(page, "01-permalinks", region(page, [".wrap h1", "#submit"], pad=28, left=0, right=1366, top=32))
+
+
+def shot_add_new(page: Page, ids: dict) -> None:
+    open_admin(page, "/wp-admin/themes.php")
+    mark(page, "a.page-title-action", "1")
+    shoot(page, "02-add-new-theme", {"x": 0, "y": 32, "width": 575, "height": 300})
+
+
+def shot_upload(page: Page, ids: dict) -> None:
+    open_admin(page, "/wp-admin/theme-install.php")
+    page.click(".upload-view-toggle")
+    page.locator(".upload-theme").wait_for(state="visible")
+    mark(page, ".upload-view-toggle", "1")
+    mark(page, "#themezip", "2")
+    mark(page, "#install-theme-submit", "3")
+    shoot(page, "03-upload-theme", region(page, [".wrap h1", ".upload-theme .wp-upload-form"], pad=40, left=0, right=1366, top=32))
+
+
+def shot_activate(page: Page, ids: dict) -> None:
+    open_admin(page, "/wp-admin/themes.php")
+    card = ".theme[data-slug='affiliate-engine']"
+    page.hover(card)
+    page.wait_for_timeout(300)
+    mark(page, f"{card} a.activate", "3")
+    shoot(page, "04-activate-theme", region(page, [card, ".theme.active"], pad=24))
 
 
 def shot_settings(page: Page, ids: dict) -> None:
@@ -385,7 +386,9 @@ def shot_reading(page: Page, ids: dict) -> None:
     page.evaluate(
         """() => {
           const s = document.querySelector('#page_on_front');
-          const pub = [...s.options].find(o => o.textContent.startsWith('Landing Page'));
+          // A freshly seeded site has every landing page in draft, so none is listed.
+          let pub = [...s.options].find(o => o.textContent.startsWith('Landing Page'));
+          if (!pub) { pub = new Option('', 'wat-landing'); s.add(pub); }
           pub.textContent = 'Landing Page \\u2014 Split'; s.value = pub.value;
         }"""
     )
@@ -472,10 +475,10 @@ def shot_privacy(page: Page, ids: dict) -> None:
 
 
 SHOTS = {
-    "01-add-new-theme": ("inactive", shot_add_new),
-    "02-upload-theme": ("inactive", shot_upload),
-    "03-activate-theme": ("inactive", shot_activate),
-    "04-permalinks": ("active", shot_permalinks),
+    "01-permalinks": ("inactive", shot_permalinks),
+    "02-add-new-theme": ("inactive", shot_add_new),
+    "03-upload-theme": ("inactive", shot_upload),
+    "04-activate-theme": ("inactive", shot_activate),
     "05-settings": ("active", shot_settings),
     "05b-domain": ("active", shot_domain),
     "05c-sequences": ("active", shot_sequences),
@@ -498,17 +501,33 @@ def run(page: Page, names: list[str], ids: dict) -> None:
 def main() -> int:
     global CONTAINER, HOST, BASE, SWAPS
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--site", choices=list(SITES), default="wp-guide", help="the site to capture (default wp-guide)")
+    parser.add_argument("--site", choices=list(SITES), default="affiliate-engine-guide", help="the site to capture (default affiliate-engine-guide)")
     parser.add_argument("--only", nargs="*", choices=list(SHOTS), help="capture just these shots")
     args = parser.parse_args()
     CONTAINER, HOST = SITES[args.site]
     BASE = f"https://{HOST}"
-    names = args.only or list(SHOTS)
+    names = list(args.only or SHOTS)
     OUT.mkdir(parents=True, exist_ok=True)
 
     if wp("option", "get", "stylesheet") != "affiliate-engine":
         print("ERROR: affiliate-engine must be the active theme on the site", file=sys.stderr)
         return 1
+    if any(SHOTS[n][1] in (shot_domain, shot_sequences) for n in names):
+        key = wp_eval('echo Affiliate_Engine_Theme_check_key()["status"];')
+        if key != "ok":
+            print(f"ERROR: the site's Resend API key is not usable (status: {key}); save a Full access "
+                  "key and the sending domain in Settings › Affiliate Engine Settings first", file=sys.stderr)
+            return 1
+    # 05b needs the pending domain (records table and Check); a verified site
+    # shows neither. A full run keeps the existing 05b; see the workflow's step 3.
+    if "05b-domain" in names:
+        status = wp_eval('echo Affiliate_Engine_Theme_domain_send_status( Affiliate_Engine_Theme_domain_get() );')
+        if status == "verified":
+            if args.only:
+                print("ERROR: 05b-domain needs a pending domain; this site's is verified", file=sys.stderr)
+                return 1
+            names.remove("05b-domain")
+            print("skipping 05b-domain: the domain is verified, so the existing shot is kept")
     ids = {k: int(wp_eval(f'echo get_page_by_path( "{slug}" )->ID;')) for k, slug in PAGE_SLUGS.items()}
     SWAPS = site_swaps()
 

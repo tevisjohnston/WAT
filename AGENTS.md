@@ -33,12 +33,12 @@ Buyer package pipeline (run only the steps required by the workflow's rebuild tr
 .venv/bin/python tools/build_affiliate_engine_guide.py
 ```
 
-ZIP and guide default to `deliverables/affiliate-engine.zip` and `deliverables/affiliate-engine-guide.pdf`. Capture defaults to the live `wp-guide` site, not the dev site.
+ZIP and guide default to `deliverables/affiliate-engine.zip` and `deliverables/affiliate-engine-guide.pdf`. Capture defaults to the live `affiliate-engine-guide` site, not the dev site.
 
 Documented draft and targeted invocations:
 
 ```bash
-.venv/bin/python tools/build_theme_zip.py --out .tmp/wp-guide/affiliate-engine.zip
+.venv/bin/python tools/build_theme_zip.py --out .tmp/affiliate-engine-guide/affiliate-engine.zip
 .venv/bin/python tools/capture_setup_screens.py --site wp-test --only 05b-domain
 .venv/bin/python tools/build_affiliate_engine_guide.py --draft --out .tmp/affiliate-engine-guide/affiliate-engine-guide-draft.pdf
 .venv/bin/python tools/build_lead_guide.py --no-copy
