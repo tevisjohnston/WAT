@@ -30,8 +30,8 @@ OUT = WAT / ".tmp" / "affiliate-engine-guide" / "screens"
 # name: (source file under SRC, its size, crop x,y,w,h, marks [(x,y,w,h, label[, pad])])
 SHOTS = {
     # Step 1: the members page's Downloadable Resources card, with the theme's zip row marked.
-    "amc-1-download": ("affiliate-market-connect/screenshot-1-amc.png", (1308, 2125),
-                       (350, 1334, 928, 555), [(383, 1660, 862, 90, "1", 3)]),
+    "amc-1-download": ("affiliate-market-connect/screenshot-1-amc.png", (1326, 542),
+                       (350, 68, 946, 468), [(389, 189, 867, 96, "1", 3)]),
     # Step 5: the API key.
     "rs-2-create-key": ("resend/screenshot-3-api-keys-create-resend-redacted.png", (1366, 573),
                         (262, 22, 1094, 260), [(1160, 34, 141, 30, "1")]),

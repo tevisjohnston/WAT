@@ -299,6 +299,16 @@ def shot_activate(page: Page, ids: dict) -> None:
 
 def shot_settings(page: Page, ids: dict) -> None:
     open_admin(page, "/wp-admin/options-general.php?page=affiliate-engine-settings")
+    # The key field's mask ends in the real key's last four characters; show
+    # only the dots. Fails loudly if the field is missing or not masked.
+    page.evaluate(
+        """() => {
+          const k = document.querySelector('#affiliate-engine-resend-api-key');
+          const dots = k.value.replace(/[^\\u2022]/g, '');
+          if (!dots) { throw new Error('API key field shows no mask'); }
+          k.value = dots;
+        }"""
+    )
     for n, field in enumerate(["resend-api-key", "sending-domain", "from-name", "from-local",
                                "reply-to", "mailing-address", "redirect-url"], 1):
         mark(page, f"#affiliate-engine-{field}", str(n))
@@ -406,6 +416,11 @@ def shot_legal_list(page: Page, ids: dict) -> None:
     mark(page, f"{ul}/li[1]/a", "1", pad=4)
     # Top just above the badge, which stands 18px over the link.
     top = int(doc_rect(page, f"{ul}/li[1]/a")["y"]) - 20
+    # Theme 2.0.7 puts a bold "not legal advice" line right above the list,
+    # too close to start below it with the badge whole: take the line in.
+    prev = doc_rect(page, f"{ul}/preceding-sibling::*[1]")
+    if prev["y"] + prev["height"] > top:
+        top = int(prev["y"]) - 12
     shoot(page, "09-legal-list", region(page, [ul], pad=16, left=160, right=620, top=top))
 
 
