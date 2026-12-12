@@ -5,7 +5,7 @@ Inputs:
   - .tmp/affiliate-engine-guide/screens/[0-9]*.png   from tools/capture_setup_screens.py
   - .tmp/affiliate-engine-guide/screens/{rs,cf}-*.png from tools/mark_resend_shots.py, which
     crops and marks the Resend and Cloudflare screen-shots supplied by hand
-  - the wp-test theme's fonts and style.css Version
+  - the affiliate-engine theme's fonts and style.css Version
 
 Every <img> must exist. The hand-supplied screen-shots may be missing only with
 --draft, which swaps in a dashed placeholder and stamps DRAFT on every page, so
@@ -23,7 +23,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 WAT = Path(__file__).resolve().parent.parent
-THEME = Path("/home/tevis/wp-test/wp-content/themes/affiliate-engine")
+THEME = Path("/home/tevis/affiliate-engine/wp-content/themes/affiliate-engine")
 TEMPLATES = WAT / "tools" / "templates"
 SCREENS = WAT / ".tmp" / "affiliate-engine-guide" / "screens"
 RENDERED = WAT / ".tmp" / "affiliate-engine-guide" / "guide.html"

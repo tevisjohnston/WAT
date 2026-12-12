@@ -79,24 +79,24 @@ SHOTS = {
                                        (310, 417, 98, 38, "", 3)]),
 }
 
-# The shots were taken on the owner's test domain, wp-guide.affiliatemarketconnect.com (a
-# subdomain, so Resend names its records send.wp-guide and so on). PAINT makes them show the
+# The shots were taken on the owner's test domain, affiliate-engine-guide.affiliatemarketconnect.com (a
+# subdomain, so Resend names its records send.affiliate-engine-guide and so on). PAINT makes them show the
 # apex yoursite.com that the WordPress shots and the guide use, before the marks are drawn:
 # - erase: paint a box with the background (the commonest colour just above it), which drops
-#   a record name's ".wp-guide" ending, leaving "send" as a buyer on their main domain sees it.
+#   a record name's ".affiliate-engine-guide" ending, leaving "send" as a buyer on their main domain sees it.
 # - text: replace a word. Its box is the old word's ink (found with tesseract, in source pixels);
 #   the new text is sized so the old word would fill that box, in Inter (Resend's and
 #   Cloudflare's type) or a monospace font, in the darkest colour found in the box. "tail" moves
 #   the rest of the line, up to that x, left against the shorter word; "under" keeps that many
 #   pixel rows of an underline below the word, cut to the new width.
 # - move: shift a box (a check mark after a shortened name) to a new x.
-# Every source here was viewed after painting; the crops show no wp-guide or affiliatemarketconnect.
-HEAD = {"old": "wp-guide.affiliatemarketconnect.com", "new": "yoursite.com", "weight": 600}
+# Every source here was viewed after painting; the crops show no affiliate-engine-guide or affiliatemarketconnect.
+HEAD = {"old": "affiliate-engine-guide.affiliatemarketconnect.com", "new": "yoursite.com", "weight": 600}
 PAINT = {
     "resend/screenshot-4-api-key-add-resend.png": [
         {"text": (442, 207, 178, 11), "old": "affiliatemarketconnect.com", "new": "yoursite.com"}],
     "resend/screenshot-8-domains-resend.png": [
-        {"text": (362, 200, 246, 14), "old": "wp-guide.affiliatemarketconnect.com", "new": "yoursite.com",
+        {"text": (362, 200, 246, 14), "old": "affiliate-engine-guide.affiliatemarketconnect.com", "new": "yoursite.com",
          "under": 5}],
     "resend/screenshot-9-domain-status-not-started-resend.png": [{"text": (378, 74, 467, 26), **HEAD}],
     "resend/screenshot-19-domain-verified-ready-to-send-emails-resend.png": [{"text": (378, 74, 467, 26), **HEAD}],
@@ -107,20 +107,20 @@ PAINT = {
         {"erase": (427, 136, 73, 17)}, {"erase": (427, 177, 73, 17)},
         {"erase": (435, 218, 73, 17)}, {"erase": (435, 484, 73, 17)}],
     "resend/screenshot-22-enable-open-tracking-resend.png": [
-        {"text": (539, 175, 214, 14), "old": "wp-guide.affiliatemarketconnect", "new": "yoursite.com"}],
+        {"text": (539, 175, 214, 14), "old": "affiliate-engine-guide.affiliatemarketconnect", "new": "yoursite.com"}],
     "resend/screenshot-25-auto-configure-resend.png": [{"erase": (513, 328, 74, 17)}],
     "resend/screenshot-30-rs-enable-receiving-verified.png": [
-        {"text": (391, 232, 66, 14), "old": "wp-guide", "new": "@", "mono": True}],
+        {"text": (391, 232, 66, 14), "old": "affiliate-engine-guide", "new": "@", "mono": True}],
     "cloudflare/screenshot-11-account-home-cloudflare.png": [
         {"text": (318, 372, 178, 11), "old": "affiliatemarketconnect.com", "new": "yoursite.com"}],
     "cloudflare/screenshot-13-dns-records-cloudflare.png": [
         {"text": (515, 97, 369, 22), "old": "affiliatemarketconnect.com", "new": "yoursite.com", "weight": 600}],
     "cloudflare/screenshot-18-save-record-cname-cloudflare.png": [
-        {"text": (332, 169, 331, 16), "old": "rsend.wp-guide.affiliatemarketconnect.com",
+        {"text": (332, 169, 331, 16), "old": "rsend.affiliate-engine-guide.affiliatemarketconnect.com",
          "new": "rsend.yoursite.com", "weight": 600, "tail": 1040},
         {"erase": (493, 242, 66, 17)}],
     "cloudflare/screenshot-29-cf-receiving-records.png": [
-        {"text": (435, 244, 61, 13), "old": "wp-guide", "new": "@"}],
+        {"text": (435, 244, 61, 13), "old": "affiliate-engine-guide", "new": "@"}],
 }
 INTER = WAT / "materials" / "fonts" / "inter" / "inter-latin-wght-normal.woff2"
 

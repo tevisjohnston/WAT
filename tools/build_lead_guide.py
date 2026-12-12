@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Render the landing-3 guide.pdf from tools/templates/lead_guide.{html,css}.
 
-The Long Form landing page of the wp-test affiliate engine promises "the guide",
+The Long Form landing page of the affiliate-engine affiliate engine promises "the guide",
 and its first email links it. This tool prints the guide and copies it into the
 theme at assets/lead-magnets/landing-3-guide.pdf (theme 2.0.0), creating the
-folder, which is then committed in wp-test like any theme file.
+folder, which is then committed in affiliate-engine like any theme file.
 
 Inputs:
   - tools/templates/lead_guide.html + lead_guide.css   the guide copy and layout
-  - the wp-test theme's fonts                           assets/fonts/
+  - the affiliate-engine theme's fonts                           assets/fonts/
   - the theme's landing-3 pattern                      its "What Is In The Guide" list
 
 Every bullet of that list must appear in the guide word for word (its chapter
@@ -28,7 +28,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 WAT = Path(__file__).resolve().parent.parent
-THEME = Path("/home/tevis/wp-test/wp-content/themes/affiliate-engine")
+THEME = Path("/home/tevis/affiliate-engine/wp-content/themes/affiliate-engine")
 TEMPLATES = WAT / "tools" / "templates"
 OUT_DIR = WAT / ".tmp" / "lead-guide"
 RENDERED = OUT_DIR / "guide.html"
@@ -107,7 +107,7 @@ def main() -> int:
     if not args.no_copy:
         THEME_PDF.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(PDF, THEME_PDF)
-        print(f"copied to {THEME_PDF}  (commit it in /home/tevis/wp-test)")
+        print(f"copied to {THEME_PDF}  (commit it in /home/tevis/affiliate-engine)")
     return 0
 
 

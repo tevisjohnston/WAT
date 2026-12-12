@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Capture the WordPress admin screen-shots for affiliate-engine-guide.pdf from the affiliate-engine-guide test site.
 
-affiliate-engine-guide is a buyer-style install with the theme uploaded from a zip; --site wp-test
+affiliate-engine-guide is a buyer-style install with the theme uploaded from a zip; --site affiliate-engine
 drives the dev site instead.
 
 Logs in as user 1 with auth cookies minted by WP-CLI inside the container, so no
@@ -17,7 +17,7 @@ seeder is guarded by the affiliate-engine_pages_created flag, which this tool
 checks first, so switching back creates no pages.
 
 Usage:
-    .venv/bin/python tools/capture_setup_screens.py [--site affiliate-engine-guide|wp-test] [--only 05-settings ...]
+    .venv/bin/python tools/capture_setup_screens.py [--site affiliate-engine-guide|affiliate-engine] [--only 05-settings ...]
 """
 
 import argparse
@@ -31,7 +31,7 @@ from playwright.sync_api import Page, sync_playwright
 # Container and host per site; main() sets CONTAINER, HOST and BASE from --site.
 SITES = {
     "affiliate-engine-guide": ("affiliate-engine-guide-wordpress-1", "affiliate-engine-guide.affiliatemarketconnect.com"),
-    "wp-test": ("wp-test-wordpress-1", "wp-test.affiliatemarketconnect.com"),
+    "affiliate-engine": ("affiliate-engine-wordpress-1", "affiliate-engine.affiliatemarketconnect.com"),
 }
 CONTAINER, HOST = SITES["affiliate-engine-guide"]
 BASE = f"https://{HOST}"
@@ -180,7 +180,7 @@ echo json_encode( array(
     # Resend names records relative to the zone (resend._domainkey.affiliate-engine-guide,
     # links.affiliate-engine-guide); a buyer's apex domain gives the bare names. Both go
     # first: the Site Title may be the label itself. The domain may
-    # differ from the site's host (wp-track on wp-test), so it is cut too.
+    # differ from the site's host (wp-track on affiliate-engine), so it is cut too.
     first = [[HOST, SAMPLE_DOMAIN], ["." + label, ""]]
     domain = real["domain"]
     if domain and domain != HOST:
@@ -221,7 +221,7 @@ def open_editor(page: Page, post_id: int) -> None:
         "() => window.wp && wp.data && wp.data.select('core/block-editor').getBlocks().length > 0",
         timeout=60000,
     )
-    # A user left in the Code editor has no canvas iframe to wait for (wp-test's
+    # A user left in the Code editor has no canvas iframe to wait for (affiliate-engine's
     # user 1 was, 2026-11-11). Switching is saved to their preferences.
     page.evaluate(
         """() => { if (wp.data.select('core/editor').getEditorMode() !== 'visual') {
@@ -436,7 +436,7 @@ def shot_legal_editor(page: Page, ids: dict) -> None:
         current,
     )
     # WordPress's "Need help putting together your new Privacy Policy page?" notice
-    # shows when this is the site's selected privacy page (wp-test's is).
+    # shows when this is the site's selected privacy page (affiliate-engine's is).
     page.evaluate(
         """() => wp.data.select('core/notices').getNotices()
              .forEach(n => wp.data.dispatch('core/notices').removeNotice(n.id))"""

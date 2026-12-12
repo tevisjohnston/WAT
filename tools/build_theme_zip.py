@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the buyer-facing affiliate-engine.zip from the committed wp-test theme.
+"""Build the buyer-facing affiliate-engine.zip from the committed affiliate-engine theme.
 
 The zip holds exactly what `git archive HEAD` has for the theme directory,
 under a single top-level `affiliate-engine/` folder (what WordPress's
@@ -17,7 +17,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-REPO = Path("/home/tevis/wp-test")
+REPO = Path("/home/tevis/affiliate-engine")
 THEME_PATH = "wp-content/themes/affiliate-engine"
 PREFIX = "affiliate-engine/"
 EXCLUDE = {"CLAUDE.md", "AGENTS.md"}
@@ -85,7 +85,7 @@ def main() -> int:
 
     size = out.stat().st_size
     print(f"wrote {out}")
-    print(f"  theme version {version.group(1) if version else '?'} (wp-test {commit})")
+    print(f"  theme version {version.group(1) if version else '?'} (affiliate-engine {commit})")
     print(f"  {len(names)} files, {size / 1024 / 1024:.2f} MB")
     return 0
 

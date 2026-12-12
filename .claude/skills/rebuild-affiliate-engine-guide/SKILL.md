@@ -1,6 +1,6 @@
 ---
 name: rebuild-affiliate-engine-guide
-description: Rebuild and verify the Affiliate Engine buyer guide (deliverables/affiliate-engine-guide.pdf) in the WAT repo — recapture the WordPress screenshots from the affiliate-engine-guide test site, mark the Resend/Cloudflare/members-page shots, build the draft and final PDF, and run the workflow's full verification. Use this whenever the user asks to rebuild, regenerate, re-capture or verify the guide, build a draft of it, retake a guide screenshot (05-settings, 05b-domain, 09-legal-list and so on), or after the guide template, a supplied screenshot or the wp-test theme changed — even if they only say "build the draft" or "run the verification".
+description: Rebuild and verify the Affiliate Engine buyer guide (deliverables/affiliate-engine-guide.pdf) in the WAT repo — recapture the WordPress screenshots from the affiliate-engine-guide test site, mark the Resend/Cloudflare/members-page shots, build the draft and final PDF, and run the workflow's full verification. Use this whenever the user asks to rebuild, regenerate, re-capture or verify the guide, build a draft of it, retake a guide screenshot (05-settings, 05b-domain, 09-legal-list and so on), or after the guide template, a supplied screenshot or the affiliate-engine theme changed — even if they only say "build the draft" or "run the verification".
 ---
 
 # Rebuild the Affiliate Engine guide
@@ -48,7 +48,7 @@ Run the mechanical checks:
 .claude/skills/rebuild-affiliate-engine-guide/scripts/verify.sh
 ```
 
-It covers: the zip listing, its modes, whether it matches wp-test HEAD, and `php -l`; the workflow's label grep, read from the workflow itself so it never drifts; `pdfinfo`/`pdffonts`; DRAFT text; OCR of every shot for the test domain, account names and key fragments; and 90-dpi page renders for you to view.
+It covers: the zip listing, its modes, whether it matches affiliate-engine HEAD, and `php -l`; the workflow's label grep, read from the workflow itself so it never drifts; `pdfinfo`/`pdffonts`; DRAFT text; OCR of every shot for the test domain, account names and key fragments; and 90-dpi page renders for you to view.
 
 Then do the parts that need eyes, because the script can't judge them:
 
