@@ -98,7 +98,7 @@ The two workflows share a size budget: `affiliate-engine.zip` must stay under 2 
 
 **Project skill `rebuild-affiliate-engine-guide`** (`.claude/skills/`, f809f79) runs the guide rebuild: `scripts/preflight.sh` checks the screenshot site before a capture (DNS, theme, key and where it's stored, affiliate link, domain status, three Live sequences), and `scripts/verify.sh` runs the workflow's mechanical checks (zip, label grep read from the workflow, PDF fonts, OCR of every shot, 90-dpi renders). Use it for any guide rebuild, re-capture or verification; it doesn't replace looking at changed shots and pages.
 
-**The screenshot site's state (2026-12-08):** theme 2.0.7 active; the Resend key saved in Affiliate Engine Settings, not in `wp-config.php` (the settings shot depends on it); sending domain `affiliate-engine-guide.affiliatemarketconnect.com` verified, with its own A record in Cloudflare; the sample affiliate link saved; all three sequences Live. The workflow's Known quirks explain each.
+**The screenshot site's state (2026-12-08):** theme 2.0.7 active; the Resend key saved in Affiliate Engine Settings, not in `wp-config.php` (the settings shot depends on it); domain `affiliate-engine-guide.affiliatemarketconnect.com` verified, with its own A record in Cloudflare; the sample affiliate link saved; all three sequences Live. The workflow's Known quirks explain each.
 
 `AGENTS.md` is a shorter copy of this guidance for other agents. When you change a fact here (versions, sizes, shot names, commands), change it there too.
 

@@ -6,7 +6,7 @@ drives the dev site instead.
 
 Logs in as user 1 with auth cookies minted by WP-CLI inside the container, so no
 password is needed; the session token is destroyed again on exit. Every value
-that would identify the test install (the site name, the sending domain and its
+that would identify the test install (the site name, the domain and its
 DNS record names, the From line, the Reply-to, mailing and admin addresses, the
 affiliate URL, page statuses) is replaced in the DOM before the shot and never
 saved.
@@ -167,7 +167,7 @@ def site_swaps() -> list[list[str]]:
 echo json_encode( array(
   "from_name" => $s["from_name"], "reply_to" => $s["reply_to"], "mailing" => $s["mailing_address"],
   "url" => $s["redirect_url"], "blogname" => get_option( "blogname" ), "admin" => get_option( "admin_email" ),
-  "domain" => $s["sending_domain"],
+  "domain" => $s["domain"],
 ) );'''))
     label = HOST.split(".")[0]
     pairs = [
@@ -179,7 +179,7 @@ echo json_encode( array(
     pairs.sort(key=lambda p: -len(p[0]))
     # Resend names records relative to the zone (resend._domainkey.affiliate-engine-guide,
     # links.affiliate-engine-guide); a buyer's apex domain gives the bare names. Both go
-    # first: the Site Title may be the label itself. The sending domain may
+    # first: the Site Title may be the label itself. The domain may
     # differ from the site's host (wp-track on wp-test), so it is cut too.
     first = [[HOST, SAMPLE_DOMAIN], ["." + label, ""]]
     domain = real["domain"]
@@ -531,7 +531,7 @@ def main() -> int:
         key = wp_eval('echo Affiliate_Engine_Theme_check_key()["status"];')
         if key != "ok":
             print(f"ERROR: the site's Resend API key is not usable (status: {key}); save a Full access "
-                  "key and the sending domain in Settings › Affiliate Engine Settings first", file=sys.stderr)
+                  "key and the domain in Settings › Affiliate Engine Settings first", file=sys.stderr)
             return 1
     # 05b needs the pending domain (records table and Check); a verified site
     # shows neither. A full run keeps the existing 05b; see the workflow's step 3.

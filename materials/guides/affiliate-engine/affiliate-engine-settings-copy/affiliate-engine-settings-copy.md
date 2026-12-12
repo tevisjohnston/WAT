@@ -1,6 +1,6 @@
 # Affiliate Engine Settings Theme Copy -> `affiliate-engine-guide.pdf`
 
-## Your sending domain
+## Your domain
 
 1.	Sign in where you manage the DNS of yourdomain.com. Add each record exactly as shown. If you are using Cloudflare, set each record to DNS only (orange proxy button = off).
 2.	Click Verify DNS records. DNS changes can take from a few minutes to a few hours to reach Resend.
@@ -9,7 +9,7 @@ You can check the propagation of your domain’s DNS records at <a href=“https
 
 ## Resend
 
-Create a free account at resend.com. In Resend, open API Keys → Create API Key, choose Full access, and paste the key here. The theme uses the key to add your sending domain and your emails to your Resend account, so a key with Sending access is not enough.
+Create a free account at resend.com. In Resend, open API Keys → Create API Key, choose Full access, and paste the key here. The theme uses the key to add your domain and your emails to your Resend account, so a key with Sending access is not enough.
 
 ## Funnel
 
