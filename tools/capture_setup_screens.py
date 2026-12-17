@@ -143,6 +143,27 @@ def mark(page: Page, selector: str, label: str = "", pad: int = 5, frame: str | 
     page.evaluate(MARK_JS, [doc_rect(page, selector, frame), label, pad, side])
 
 
+def mark_union(page: Page, selectors: list[str], label: str = "", pad: int = 12) -> None:
+    """One box round several elements: a whole settings section, which has no wrapper."""
+    rects = [doc_rect(page, s) for s in selectors]
+    x0, y0 = min(r["x"] for r in rects), min(r["y"] for r in rects)
+    x1 = max(r["x"] + r["width"] for r in rects)
+    y1 = max(r["y"] + r["height"] for r in rects)
+    page.evaluate(MARK_JS, [{"x": x0, "y": y0, "width": x1 - x0, "height": y1 - y0}, label, pad, "left"])
+
+
+def tag(page: Page, selector: str, label: str, pad: int = 1) -> None:
+    """A pill right of an element that is already boxed: MARK_JS's label without a second box."""
+    mark(page, selector, label, pad=pad, side="right")
+    page.evaluate("() => { const m = document.querySelectorAll('.wat-mark'); m[m.length - 2].remove(); }")
+
+
+def hide_admin_menu(page: Page) -> None:
+    """Blank the admin menu so a crop can start left of the content for a section box's badge."""
+    page.evaluate("() => document.querySelectorAll('#adminmenuback, #adminmenuwrap')"
+                  ".forEach(n => { n.style.visibility = 'hidden'; })")
+
+
 def region(page: Page, selectors: list[str], pad: int = 24, left: int | None = None,
            right: int | None = None, top: int | None = None) -> dict:
     rects = [doc_rect(page, s) for s in selectors]
@@ -293,8 +314,10 @@ def shot_activate(page: Page, ids: dict) -> None:
     card = ".theme[data-slug='affiliate-engine']"
     page.hover(card)
     page.wait_for_timeout(300)
-    mark(page, f"{card} a.activate", "3")
-    shoot(page, "04-activate-theme", region(page, [card, ".theme.active"], pad=24))
+    # Badges follow Step 4's list: the card, then Activate.
+    mark(page, card, "1", pad=4)
+    mark(page, f"{card} a.activate", "2")
+    shoot(page, "04-activate-theme", region(page, [card, ".theme.active"], pad=28))
 
 
 def shot_settings(page: Page, ids: dict) -> None:
@@ -325,13 +348,20 @@ def shot_domain(page: Page, ids: dict) -> None:
     link = ("xpath=(//h2[@id='affiliate-engine-domain']/following-sibling::p"
             "//a[contains(normalize-space(), ' in Resend')])[1]")
     page.locator(h2).scroll_into_view_if_needed()
+    hide_admin_menu(page)
     # The link sits mid-sentence, so its badge would cover the "you:" before it;
     # a small gap in front of the link gives the badge room.
     page.locator(link).evaluate("a => { a.style.marginLeft = '18px'; }")
-    mark(page, table, "1", pad=4)
+    # Badges follow Step 7's lists: the section (1), the link (2), the records
+    # table (3), and Check (7, the last item of the Cloudflare list).
+    mark_union(page, [h2, check], "1", pad=14)
     mark(page, link, "2", pad=3)
-    mark(page, check, "3")
-    shoot(page, "05b-domain", region(page, [h2, check], pad=24, left=160, right=1366))
+    mark(page, table, "3", pad=4)
+    mark(page, check, "7")
+    # Top room for the section badge, which stands 28px over the heading; less
+    # below so the next section's heading stays out.
+    top = int(doc_rect(page, h2)["y"]) - 36
+    shoot(page, "05b-domain", region(page, [h2, check], pad=22, left=136, right=1366, top=top))
 
 
 def shot_sequences(page: Page, ids: dict) -> None:
@@ -339,6 +369,41 @@ def shot_sequences(page: Page, ids: dict) -> None:
     h2 = "#affiliate-engine-sequences"
     page.locator(h2).scroll_into_view_if_needed()
     shoot(page, "05c-sequences", region(page, [h2, "#affiliate-engine-setup"], pad=12, left=160, right=1366))
+
+
+def _section_list(page: Page, title: str, name: str) -> None:
+    """Box a settings section's heading-to-list (1) and each page link in it (2), and shoot it.
+
+    The list's lines are 24px apart, too close for a badge on each link: they
+    stacked over each other. The items get more room, and each link a left gap
+    like 05b's, so its badge clears the section box's border. The section's blocks
+    shrink to their text's width, so the box and crop fit the guide's half-width
+    figure, and the rest of the page is hidden. Nothing is saved.
+    """
+    hide_admin_menu(page)
+    h2 = f"xpath=//h2[normalize-space()='{title}']"
+    ul = f"{h2}/following-sibling::ul[1]"
+    count = page.evaluate(
+        """(title) => {
+          const h2 = [...document.querySelectorAll('.wrap h2')].find(h => h.textContent.trim() === title);
+          let n = h2; const keep = new Set([h2]);
+          while ((n = n.nextElementSibling) && n.tagName !== 'UL') { keep.add(n); }
+          keep.add(n);
+          keep.forEach(k => { k.style.width = 'fit-content'; });
+          n.querySelectorAll('li').forEach(li => { li.style.marginBottom = '20px'; });
+          n.querySelectorAll('li > a').forEach(a => { a.style.marginLeft = '22px'; });
+          [...h2.parentElement.children].forEach(c => { if (!keep.has(c)) { c.style.visibility = 'hidden'; } });
+          return keep.size - 1;
+        }""",
+        title,
+    )
+    # The heading, every block after it, and the list: the paragraph can be the widest.
+    section = [h2] + [f"{h2}/following-sibling::*[{k}]" for k in range(1, count + 1)]
+    mark_union(page, section, "1", pad=14)
+    for n in range(1, page.locator(f"{ul}/li").count() + 1):
+        mark(page, f"{ul}/li[{n}]/a", "2", pad=4)
+    top = int(doc_rect(page, h2)["y"]) - 36
+    shoot(page, name, region(page, section, pad=22, left=136, top=top))
 
 
 def _status_all_draft(page: Page) -> None:
@@ -353,10 +418,8 @@ def _status_all_draft(page: Page) -> None:
 def shot_landing_list(page: Page, ids: dict) -> None:
     open_admin(page, "/wp-admin/options-general.php?page=affiliate-engine-settings")
     _status_all_draft(page)
-    h2 = "xpath=//h2[normalize-space()='Your landing pages']"
-    ul = "xpath=//h2[normalize-space()='Your landing pages']/following-sibling::ul[1]"
-    mark(page, f"{ul}/li[2]/a", "1", pad=4)
-    shoot(page, "06-landing-list", region(page, [h2, ul], pad=14, left=160, right=900))
+    # Badges follow Step 8's list: the section (1), each page's link (2).
+    _section_list(page, "Your landing pages", "06-landing-list")
 
 
 def shot_editor(page: Page, ids: dict) -> None:
@@ -412,59 +475,9 @@ def shot_reading(page: Page, ids: dict) -> None:
 def shot_legal_list(page: Page, ids: dict) -> None:
     open_admin(page, "/wp-admin/options-general.php?page=affiliate-engine-settings")
     _status_all_draft(page)
-    ul = "xpath=//h2[normalize-space()='Your legal pages']/following-sibling::ul[1]"
-    mark(page, f"{ul}/li[1]/a", "1", pad=4)
-    # Top just above the badge, which stands 18px over the link.
-    top = int(doc_rect(page, f"{ul}/li[1]/a")["y"]) - 20
-    # Theme 2.0.7 puts a bold "not legal advice" line right above the list,
-    # too close to start below it with the badge whole: take the line in.
-    prev = doc_rect(page, f"{ul}/preceding-sibling::*[1]")
-    if prev["y"] + prev["height"] > top:
-        top = int(prev["y"]) - 12
-    shoot(page, "09-legal-list", region(page, [ul], pad=16, left=160, right=620, top=top))
-
-
-def shot_legal_editor(page: Page, ids: dict) -> None:
-    open_editor(page, ids["privacy"])
-    page.evaluate("() => wp.data.dispatch('core/edit-post').closeGeneralSidebar()")
-    # Show the theme's current Privacy Policy, as a buyer's fresh install seeds it.
-    # The site's page holds whatever was seeded (or edited) on it, which can be an
-    # older copy. Only the editor's blocks change: nothing is saved.
-    current = wp_eval('echo Affiliate_Engine_Theme_legal_pattern( "privacy" );')
-    page.evaluate(
-        "(html) => wp.data.dispatch('core/block-editor').resetBlocks(wp.blocks.parse(html))",
-        current,
-    )
-    # WordPress's "Need help putting together your new Privacy Policy page?" notice
-    # shows when this is the site's selected privacy page (affiliate-engine's is).
-    page.evaluate(
-        """() => wp.data.select('core/notices').getNotices()
-             .forEach(n => wp.data.dispatch('core/notices').removeNotice(n.id))"""
-    )
-    page.wait_for_timeout(600)
-    canvas = page.frame_locator('iframe[name="editor-canvas"]')
-    canvas.locator("body").evaluate(
-        """(body) => {
-          const doc = body.ownerDocument, win = doc.defaultView;
-          const style = doc.createElement('style');
-          style.textContent = '::highlight(wat-ph){background-color:#fde68a;color:#7c2d12;}';
-          doc.head.appendChild(style);
-          const ranges = [];
-          const walker = doc.createTreeWalker(body, NodeFilter.SHOW_TEXT);
-          while (walker.nextNode()) {
-            const n = walker.currentNode, re = /\\[[^\\]]+\\]/g; let m;
-            while ((m = re.exec(n.data))) {
-              const r = new win.Range(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
-              ranges.push(r);
-            }
-          }
-          win.CSS.highlights.set('wat-ph', new win.Highlight(...ranges));
-        }"""
-    )
-    page.wait_for_timeout(300)
-    # Below the toolbar: the dev page is published, so its button reads Save,
-    # where a buyer's draft reads Publish.
-    shoot(page, "10-legal-editor", {"x": 0, "y": 100, "width": 1366, "height": 560})
+    # Badges follow Step 10's list: the section (1), each legal page's link (2).
+    # Publish (3) is on 10-legal-editor, a supplied shot (mark_resend_shots.py).
+    _section_list(page, "Your legal pages", "09-legal-list")
 
 
 def shot_privacy(page: Page, ids: dict) -> None:
@@ -481,9 +494,14 @@ def shot_privacy(page: Page, ids: dict) -> None:
     page.wait_for_timeout(200)
     selected = page.evaluate("() => document.querySelector('#page_for_privacy_policy').value")
     theirs = "#page_for_privacy_policy option[value='%s']"
-    mark(page, theirs % selected, "✓ WordPress’s own draft — skip", pad=1, side="right")
-    mark(page, theirs % ids["privacy"], "1  Choose this one", pad=1, side="right")
-    mark(page, "#set-page", "2")
+    # Badges follow Step 11's list: the dropdown (1), the theme's Privacy Policy
+    # (2), Use This Page (3). Both Privacy Policy entries are boxed, each with a pill.
+    mark(page, "#page_for_privacy_policy", "1", pad=5)
+    mark(page, theirs % selected, "", pad=1)
+    tag(page, theirs % selected, "✓ WordPress’s own draft — skip")
+    mark(page, theirs % ids["privacy"], "2", pad=1)
+    tag(page, theirs % ids["privacy"], "Choose this one")
+    mark(page, "#set-page", "3")
     shoot(page, "11-privacy", region(page, ["#page_for_privacy_policy", "#set-page",
                                             "xpath=//th[contains(., 'Change your Privacy Policy page')]"],
                                      pad=28, left=340, right=1366))
@@ -501,7 +519,6 @@ SHOTS = {
     "07-editor-publish": ("active", shot_editor),
     "08-reading": ("active", shot_reading),
     "09-legal-list": ("active", shot_legal_list),
-    "10-legal-editor": ("active", shot_legal_editor),
     "11-privacy": ("active", shot_privacy),
 }
 

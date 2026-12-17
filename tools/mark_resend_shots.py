@@ -45,10 +45,13 @@ SHOTS = {
                      (262, 22, 1094, 250), [(358, 193, 258, 28, "1", 3)]),
     "rs-6-domain": ("resend/screenshot-9-domain-status-not-started-resend.png", (1366, 575),
                     (262, 22, 1094, 380), [(274, 358, 80, 32, "2")]),
+    # One box round each record's row, each badged 1 (Step 7's one-item list). The
+    # crops start at x 276, inside the card's edge (275), so the badges stay whole.
     "rs-7-dkim": ("resend/screenshot-20-domain-dns-records-verified-resend.png", (1366, 575),
-                  (286, 76, 864, 156), []),
+                  (276, 76, 874, 156), [(299, 189, 841, 36, "1", 2)]),
     "rs-8-spf-tracking": ("resend/screenshot-27-domain-dns-records-four-resend.png", (1366, 581),
-                          (286, 10, 898, 512), []),
+                          (276, 10, 908, 512), [(299, 126, 870, 37, "1", 2), (299, 167, 870, 37, "1", 2),
+                                                (299, 208, 870, 37, "1", 2), (299, 474, 870, 37, "1", 2)]),
     "rs-9-verified": ("resend/screenshot-19-domain-verified-ready-to-send-emails-resend.png", (1366, 575),
                       (262, 22, 1094, 320), [(489, 177, 63, 23, "", 3)]),
     "cf-2-records": ("cloudflare/screenshot-13-dns-records-cloudflare.png", (1366, 575),
@@ -77,6 +80,23 @@ SHOTS = {
     "cf-5-mx": ("cloudflare/screenshot-29-cf-receiving-records.png", (1326, 541),
                 (296, 195, 736, 272), [(310, 231, 706, 38, "", 3), (310, 302, 594, 38, "", 3),
                                        (310, 417, 98, 38, "", 3)]),
+    # Step 7's "Creating your inbox in Resend" (supplied 2026-12-17). rs-16 is from
+    # another Resend account: the crop starts right of the sidebar and its account
+    # switcher. rs-17 and rs-18 crop the dialog alone, leaving out the switcher and
+    # the faded inbox list behind it.
+    "rs-16-create-inbox": ("resend/inboxes/screenshot-rs-create-inbox.png", (1326, 542),
+                           (262, 8, 1054, 132), [(1133, 34, 128, 30, "1")]),
+    "rs-17-inbox-address": ("resend/inboxes/screenshot-rs-inboxes-choose-address-domain.png", (1366, 656),
+                            (428, 83, 510, 490), [(453, 220, 248, 30, "1"), (707, 220, 206, 30, "2"),
+                                                  (453, 518, 104, 30, "3")]),
+    "rs-18-inbox-receiving": ("resend/inboxes/screenshot-rs-inboxes-enable-receiving.png", (1366, 656),
+                              (428, 114, 510, 429), [(452, 289, 462, 164, "1"), (453, 488, 216, 30, "2")]),
+    # Step 10: the Privacy Policy in the editor with Publish (3), supplied 2026-12-17 from
+    # the affiliate-engine dev site (was a capture_setup_screens.py shot). The crop
+    # starts 14px into the admin bar so the badge stays whole; PAINT whitens it from row
+    # 10, so the 2x scaling blends no dark row into the crop's top edge.
+    "10-legal-editor": ("affiliate-engine/screenshot-editor-privacy-policy-page-publish-affiliate-engine.png",
+                        (1366, 611), (0, 18, 1366, 560), [(1245, 48, 73, 32, "3")]),
 }
 
 # The shots were taken on the owner's test domain, affiliate-engine-guide.affiliatemarketconnect.com (a
@@ -90,6 +110,7 @@ SHOTS = {
 #   the rest of the line, up to that x, left against the shorter word; "under" keeps that many
 #   pixel rows of an underline below the word, cut to the new width.
 # - move: shift a box (a check mark after a shortened name) to a new x.
+# - fill: paint a box one given colour.
 # Every source here was viewed after painting; the crops show no affiliate-engine-guide or affiliatemarketconnect.
 HEAD = {"old": "affiliate-engine-guide.affiliatemarketconnect.com", "new": "yoursite.com", "weight": 600}
 PAINT = {
@@ -121,6 +142,15 @@ PAINT = {
         {"erase": (493, 242, 66, 17)}],
     "cloudflare/screenshot-29-cf-receiving-records.png": [
         {"text": (435, 244, 61, 13), "old": "affiliate-engine-guide", "new": "@"}],
+    # These two were taken on the dev site's domain, affiliate-engine.affiliatemarketconnect.com.
+    "resend/inboxes/screenshot-rs-inboxes-choose-address-domain.png": [
+        {"text": (720, 229, 161, 14), "old": "affiliate-engine.affiliatem", "new": "yoursite.com"},
+        {"text": (453, 295, 360, 14), "old": "affiliate-engine.affiliatemarketconnect.com", "new": "yoursite.com",
+         "mono": True, "tail": 916}],
+    "resend/inboxes/screenshot-rs-inboxes-enable-receiving.png": [
+        {"text": (565, 355, 98, 14), "old": "affiliate-engine", "new": "@"}],
+    "affiliate-engine/screenshot-editor-privacy-policy-page-publish-affiliate-engine.png": [
+        {"fill": (0, 10, 1366, 22), "color": "#ffffff"}],
 }
 INTER = WAT / "materials" / "fonts" / "inter" / "inter-latin-wght-normal.woff2"
 
@@ -151,7 +181,10 @@ async ([src, ops, inter]) => {
     return col;
   };
   for (const op of ops) {
-    if (op.erase) {
+    if (op.fill) {
+      const [x, y, w, h] = op.fill;
+      g.fillStyle = op.color; g.fillRect(x, y, w, h);
+    } else if (op.erase) {
       const [x, y, w, h] = op.erase;
       g.fillStyle = bgAbove(x, y, w); g.fillRect(x, y, w, h);
     } else if (op.move) {
