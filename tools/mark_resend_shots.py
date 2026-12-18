@@ -30,8 +30,10 @@ OUT = WAT / ".tmp" / "affiliate-engine-guide" / "screens"
 # name: (source file under SRC, its size, crop x,y,w,h, marks [(x,y,w,h, label[, pad])])
 SHOTS = {
     # Step 1: the members page's Downloadable Resources card, with the theme's zip row marked.
-    "amc-1-download": ("affiliate-market-connect/screenshot-1-amc.png", (1326, 542),
-                       (350, 68, 946, 468), [(389, 189, 867, 96, "1", 3)]),
+    # Replaced 2026-12-18 with a 1892x936 Retina shot of the card alone (see RETINA), so
+    # the crop is the whole image and the numbers are in its 946x468 half-size pixels.
+    "amc-1-download": ("affiliate-market-connect/screenshot-1-amc.png", (1892, 936),
+                       (0, 0, 946, 468), [(46, 123, 852, 88, "1", 3)]),
     # Step 5: the API key.
     "rs-2-create-key": ("resend/screenshot-3-api-keys-create-resend-redacted.png", (1366, 573),
                         (262, 22, 1094, 260), [(1160, 34, 141, 30, "1")]),
@@ -218,6 +220,12 @@ async ([src, ops, inter]) => {
 """
 
 
+# Sources taken on a 2x (Retina) screen: shown at half size, so their marks are as heavy
+# as the other shots' and the output is 2x, not 4x. Their crop and marks are in
+# half-size pixels; their SHOTS size is still the file's own.
+RETINA = {"affiliate-market-connect/screenshot-1-amc.png"}
+
+
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     inter = base64.b64encode(INTER.read_bytes()).decode()
@@ -225,13 +233,14 @@ def main() -> int:
         browser = p.chromium.launch(channel="chrome", args=["--no-sandbox"])
         page = browser.new_page(viewport={"width": 1366, "height": 600}, device_scale_factor=2)
         for name, (src, want, (x, y, w, h), marks) in SHOTS.items():
-            page.set_viewport_size({"width": want[0], "height": want[1]})
+            div = 2 if src in RETINA else 1
+            page.set_viewport_size({"width": want[0] // div, "height": want[1] // div})
             data = base64.b64encode((SRC / src).read_bytes()).decode()
             if src in PAINT:
                 page.set_content("<body></body>")
                 painted = page.evaluate(PAINT_JS, [f"data:image/png;base64,{data}", PAINT[src], inter])
                 data = painted.split(",", 1)[1]
-            page.set_content(f'<body style="margin:0"><img src="data:image/png;base64,{data}" style="display:block"></body>')
+            page.set_content(f'<body style="margin:0"><img src="data:image/png;base64,{data}" style="display:block;width:{want[0] // div}px"></body>')
             page.wait_for_function("() => document.images[0].complete && document.images[0].naturalWidth > 0")
             size = tuple(page.evaluate("() => [document.images[0].naturalWidth, document.images[0].naturalHeight]"))
             if size != want:
