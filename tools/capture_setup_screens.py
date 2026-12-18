@@ -342,7 +342,6 @@ def shot_settings(page: Page, ids: dict) -> None:
 def shot_domain(page: Page, ids: dict) -> None:
     open_admin(page, "/wp-admin/options-general.php?page=affiliate-engine-settings")
     h2 = "#affiliate-engine-domain"
-    table = "xpath=//h2[@id='affiliate-engine-domain']/following-sibling::table[1]"
     check = "xpath=//h2[@id='affiliate-engine-domain']/following-sibling::form[1]//button"
     # The "Open yoursite.com in Resend" link in the paragraph above the table.
     link = ("xpath=(//h2[@id='affiliate-engine-domain']/following-sibling::p"
@@ -352,11 +351,10 @@ def shot_domain(page: Page, ids: dict) -> None:
     # The link sits mid-sentence, so its badge would cover the "you:" before it;
     # a small gap in front of the link gives the badge room.
     page.locator(link).evaluate("a => { a.style.marginLeft = '18px'; }")
-    # Badges follow Step 7's lists: the section (1), the link (2), the records
-    # table (3), and Check (7, the last item of the Cloudflare list).
+    # Badges follow Step 7's lists: the section (1), the link (2), and Check
+    # (7, the last item of the Cloudflare list). The records table has no box.
     mark_union(page, [h2, check], "1", pad=14)
     mark(page, link, "2", pad=3)
-    mark(page, table, "3", pad=4)
     mark(page, check, "7")
     # Top room for the section badge, which stands 28px over the heading; less
     # below so the next section's heading stays out.
