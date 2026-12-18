@@ -8,7 +8,7 @@ download → wp-admin → Settings › Permalinks (Post name) → upload → ins
 
 ## When to rebuild
 
-**Affiliate Engine 2.0.7 is published (zip 2026-12-06, guide republished 2026-12-08; Affiliate Theme 2.0.0 on 2026-11-13)**: `amc-secure-assets/` holds the same zip and guide as `deliverables/`. Rebuild into `deliverables/` on the triggers below. A zip for testing on affiliate-engine-guide still goes to `.tmp/affiliate-engine-guide/affiliate-engine.zip` (`build_theme_zip.py --out`), and a guide with missing shots is built with `--draft --out .tmp/affiliate-engine-guide/affiliate-engine-guide-draft.pdf`.
+**Affiliate Engine 2.1 is published (zip and guide 2026-12-18; Affiliate Theme 2.0.0 on 2026-11-13)**: `amc-secure-assets/` holds the same zip and guide as `deliverables/`. Rebuild into `deliverables/` on the triggers below. A zip for testing on affiliate-engine-guide still goes to `.tmp/affiliate-engine-guide/affiliate-engine.zip` (`build_theme_zip.py --out`), and a guide with missing shots is built with `--draft --out .tmp/affiliate-engine-guide/affiliate-engine-guide-draft.pdf`.
 
 - The theme's `Version` in `style.css` changes.
 - Any settings-screen label, help text, status or error string that the guide quotes changes (`inc/affiliate-engine-funnel.php`, `inc/affiliate-engine-resend.php`, `inc/affiliate-engine-legal.php`, `assets/js/admin-settings.js`, `blocks/optin-form/`).
